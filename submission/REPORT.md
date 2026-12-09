@@ -5,7 +5,7 @@
 | Mục | Ghi nhận |
 |---|---|
 | Mode và model thực dùng | _(điền)_ |
-| Lý do chọn ngưỡng trước val | _(điền)_ |
+| Lý do chọn ngưỡng trước val | Chốt ở CP2, trước khi có ứng viên và trước mọi lượt val, chỉ dựa trên cỡ mẫu 40 cặp. `min_net_gain` = 4 (b − c ≥ 4, tức +10 pp): thấp hơn thì một hai bài lệch cũng đủ ACCEPT. `max_broken` = 2: chấp nhận tối đa 5 % bài bị làm hỏng nếu tăng ròng đủ lớn. `max_protected_broken` = 0, `max_critical` = 0, `smoke_required` = 3 là mức cố định. `max_token_increase_pct` = 20: chặn kiểu "cải thiện" bằng nhồi context. `require_significance` = false, `alpha` = 0,10: với 40 cặp, McNemar exact cần b ≥ 5 và c = 0 mới có p ≤ 0,10, nên kiểm định thiếu lực; vẫn báo p và CI 90 % để đọc độ chắc chắn. |
 | Có dùng ứng viên mẫu hoặc sửa tay không | _(điền)_ |
 
 ## Bảng từ bằng chứng
