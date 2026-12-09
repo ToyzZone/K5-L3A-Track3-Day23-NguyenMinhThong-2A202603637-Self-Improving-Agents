@@ -1,4 +1,5 @@
-from dataclasses import dataclass
+import json
+from dataclasses import dataclass, field
 
 
 class SplitError(ValueError):
@@ -14,6 +15,12 @@ class Cluster:
     split: str = "dev"
 
 
+def _require_dev(row) -> dict:
+    if not isinstance(row, dict) or row.get("split") != "dev":
+        raise SplitError(f"Dòng trace không thuộc split dev: {row!r:.120}")
+    return row
+
+
 def load_dev_trace(path: str) -> list[dict]:
     """Đọc tệp UTF-8 JSONL tại path, trả danh sách object theo thứ tự tệp.
 
@@ -23,7 +30,26 @@ def load_dev_trace(path: str) -> list[dict]:
 
     Xem docs/GUIDE.md § CP1, docs/CONTRACTS.md § Tác vụ và trace.
     """
-    raise NotImplementedError("TODO T1: load_dev_trace")
+    with open(path, encoding="utf-8") as handle:
+        return [_require_dev(json.loads(line)) for line in handle if line.strip()]
+
+
+@dataclass
+class _Bucket:
+    task_ids: set[str] = field(default_factory=set)
+    evidence: list[dict] = field(default_factory=list)
+
+
+def _failed_events(row: dict) -> list[dict]:
+    return [event for event in row.get("events", [])
+            if isinstance(event, dict) and event.get("type") == "test_result" and event.get("passed") is False]
+
+
+def _first_tag(row: dict, events: list[dict]) -> str | None:
+    for tags in [row.get("failed_tags") or []] + [event.get("failed_tags") or [] for event in events]:
+        if tags:
+            return tags[0]
+    return None
 
 
 def cluster_failures(rows: list[dict], min_size: int = 3) -> list[Cluster]:
@@ -38,4 +64,23 @@ def cluster_failures(rows: list[dict], min_size: int = 3) -> list[Cluster]:
 
     Xem docs/GUIDE.md § CP1, docs/CONTRACTS.md § Hàm học viên.
     """
-    raise NotImplementedError("TODO T1: cluster_failures")
+    if isinstance(min_size, bool) or not isinstance(min_size, int) or min_size < 1:
+        raise ValueError("min_size phải là số nguyên >= 1")
+    buckets: dict[str, _Bucket] = {}
+    for row in map(_require_dev, rows):
+        if row.get("passed") is not False:
+            continue
+        events = _failed_events(row)
+        tag = _first_tag(row, events)
+        if tag is None:
+            continue
+        bucket = buckets.setdefault(f"{row['family']}:{tag}", _Bucket())
+        bucket.task_ids.add(row["task_id"])
+        for event in events:
+            item = {"task_id": row["task_id"], "split": "dev", "event": event}
+            if item not in bucket.evidence:
+                bucket.evidence.append(item)
+    clusters = [Cluster(key, sorted(bucket.task_ids), bucket.evidence)
+                for key, bucket in buckets.items()
+                if len(bucket.task_ids) >= min_size and len(bucket.evidence) >= 2]
+    return sorted(clusters, key=lambda cluster: (-len(cluster.task_ids), cluster.key))
