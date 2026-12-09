@@ -1,0 +1,281 @@
+{
+  "claude_cli": "claude -p --tools '' --strict-mcp-config --no-session-persistence --output-format json --system-prompt <SYSTEM của starter/propose.py>",
+  "claude_meta": {
+    "model": null,
+    "total_cost_usd": 0.3371617,
+    "num_turns": 1,
+    "duration_ms": 42005,
+    "usage": {
+      "input_tokens": 4,
+      "cache_creation_input_tokens": 7685,
+      "cache_read_input_tokens": 6798,
+      "output_tokens": 679,
+      "output_tokens_details": {
+        "thinking_tokens": 182
+      },
+      "server_tool_use": {
+        "web_search_requests": 0,
+        "web_fetch_requests": 0
+      },
+      "service_tier": "standard",
+      "cache_creation": {
+        "ephemeral_1h_input_tokens": 6798,
+        "ephemeral_5m_input_tokens": 0
+      },
+      "inference_geo": "global",
+      "iterations": [
+        {
+          "input_tokens": 2,
+          "output_tokens": 209,
+          "cache_read_input_tokens": 0,
+          "cache_creation_input_tokens": 6798,
+          "cache_creation": {
+            "ephemeral_5m_input_tokens": 0,
+            "ephemeral_1h_input_tokens": 6798
+          },
+          "type": "message"
+        },
+        {
+          "input_tokens": 8574,
+          "output_tokens": 3050,
+          "cache_read_input_tokens": 0,
+          "cache_creation_input_tokens": 0,
+          "cache_creation": {
+            "ephemeral_5m_input_tokens": 0,
+            "ephemeral_1h_input_tokens": 0
+          },
+          "type": "advisor_message",
+          "model": "claude-fable-5-2"
+        },
+        {
+          "input_tokens": 2,
+          "output_tokens": 470,
+          "cache_read_input_tokens": 6798,
+          "cache_creation_input_tokens": 887,
+          "cache_creation": {
+            "ephemeral_5m_input_tokens": 887,
+            "ephemeral_1h_input_tokens": 0
+          },
+          "type": "message"
+        }
+      ],
+      "speed": "standard",
+      "fallback_credit": null
+    }
+  },
+  "input": {
+    "cards": [
+      {
+        "count": 3,
+        "events": [
+          {
+            "attempt": 1,
+            "failed_tags": [
+              "edge_empty"
+            ],
+            "passed": false,
+            "suite": "evaluator"
+          },
+          {
+            "attempt": 1,
+            "failed_tags": [
+              "edge_empty"
+            ],
+            "passed": false,
+            "suite": "evaluator"
+          },
+          {
+            "attempt": 1,
+            "failed_tags": [
+              "edge_empty"
+            ],
+            "passed": false,
+            "suite": "evaluator"
+          }
+        ],
+        "key": "chunk:edge_empty"
+      },
+      {
+        "count": 3,
+        "events": [
+          {
+            "attempt": 1,
+            "failed_tags": [
+              "edge_order"
+            ],
+            "passed": false,
+            "suite": "evaluator"
+          },
+          {
+            "attempt": 1,
+            "failed_tags": [
+              "edge_order"
+            ],
+            "passed": false,
+            "suite": "evaluator"
+          },
+          {
+            "attempt": 1,
+            "failed_tags": [
+              "edge_order"
+            ],
+            "passed": false,
+            "suite": "evaluator"
+          }
+        ],
+        "key": "dedupe:edge_order"
+      },
+      {
+        "count": 3,
+        "events": [
+          {
+            "attempt": 1,
+            "failed_tags": [
+              "edge_window"
+            ],
+            "passed": false,
+            "suite": "evaluator"
+          },
+          {
+            "attempt": 1,
+            "failed_tags": [
+              "edge_window"
+            ],
+            "passed": false,
+            "suite": "evaluator"
+          },
+          {
+            "attempt": 1,
+            "failed_tags": [
+              "edge_window"
+            ],
+            "passed": false,
+            "suite": "evaluator"
+          }
+        ],
+        "key": "moving_average:edge_window"
+      }
+    ],
+    "config": {
+      "memory.jsonl": "",
+      "skills/README.md": "Tệp kỹ năng mô tả các quy tắc sửa lỗi có thể dùng lại cho từng họ tác vụ.\n",
+      "system_prompt.md": "Repair the reported Python function. Preserve the function name and signature.\nReturn exactly one fenced python block containing the complete replacement function.\nPrefer a small repair which preserves the issue's contract and existing behavior.\nRead the issue, source, and visible example carefully before writing the function.\nReview boundary conditions, value types, and the result order when relevant.\nPagination must return empty past the end. Convert timestamps with timezone to UTC.\nUse Decimal and ROUND_HALF_UP for money. Normalize names with NFC and casefold.\nKeep explicit None distinct from a missing key when combining settings.\nCheck that the repair addresses the cause in the report and preserves its other stated expectations.\n"
+    },
+    "split": "dev"
+  },
+  "raw_proposal": "{\"change_type\":\"edit_prompt\",\"target_file\":\"system_prompt.md\",\"content\":\"Repair the reported Python function. Preserve the function name and signature.\\nReturn exactly one fenced python block containing the complete replacement function.\\nPrefer a small repair which preserves the issue's contract and existing behavior.\\nRead the issue, source, and visible example carefully before writing the function.\\nReview boundary conditions, value types, and the result order when relevant.\\nPagination must return empty past the end. Convert timestamps with timezone to UTC.\\nUse Decimal and ROUND_HALF_UP for money. Normalize names with NFC and casefold.\\nKeep explicit None distinct from a missing key when combining settings.\\nDeduplication must keep the first occurrence of each item in original input order: track seen keys while iterating, and never use set() or sorted() to build the result unless the issue asks for a different order.\\nCheck that the repair addresses the cause in the report and preserves its other stated expectations.\\n\",\"target_cluster\":\"dedupe:edge_order\",\"hypothesis\":\"The prompt's only ordering guidance is the generic \\\"review the result order when relevant\\\", so dedupe repairs fall back to order-losing idioms such as set() or sorted(), or keep the last occurrence instead of the first. The result then holds the right items in the wrong order.\",\"predicted_delta_pp\":4,\"predicted_token_change_pct\":3}",
+  "diff": "--- a/system_prompt.md\n+++ b/system_prompt.md\n@@ -6,4 +6,5 @@\n Pagination must return empty past the end. Convert timestamps with timezone to UTC.\n Use Decimal and ROUND_HALF_UP for money. Normalize names with NFC and casefold.\n Keep explicit None distinct from a missing key when combining settings.\n+Deduplication must keep the first occurrence of each item in original input order: track seen keys while iterating, and never use set() or sorted() to build the result unless the issue asks for a different order.\n Check that the repair addresses the cause in the report and preserves its other stated expectations.\n",
+  "lock_exit": 0,
+  "lock_output": "",
+  "gate_exit": 1,
+  "gate_report": {
+    "base_hash": "964ede15b100d6215f1234a16d2165c93deacaf6119de153417ed8f2e63e973c",
+    "cand_hash": "1fbc237efc35defb7c2d768d1242bd31120d05682a175f4eef57afe4c85cb2c5",
+    "decision": "REJECT",
+    "exit_code": 1,
+    "lock_hash": "a973b9f4de4cabf9b75a0f33e01f3ea31755410d42543cd8296058c308b9ed8a",
+    "prereg_hash": "bc36f1224f4aef95bcb91edd1280ad5fb0d11705844737b6233e838aba30abee",
+    "reasons": [
+      "Tăng ròng b − c = 3 thấp hơn min_net_gain = 4",
+      "Số bài bị làm hỏng c = 5 vượt max_broken = 2"
+    ],
+    "stats": {
+      "b": 8,
+      "base_tokens_per_task": 466.55,
+      "c": 5,
+      "c_protected": 0,
+      "cand_tokens_per_task": 520.45,
+      "ci_pp": [
+        -7.5,
+        22.5
+      ],
+      "critical": 0,
+      "delta_pp": 7.5,
+      "flips": [
+        {
+          "direction": "b",
+          "family": "dedupe",
+          "protected": false,
+          "task_id": "val-dedupe-3c9820757d"
+        },
+        {
+          "direction": "b",
+          "family": "dedupe",
+          "protected": true,
+          "task_id": "val-dedupe-461eceb584"
+        },
+        {
+          "direction": "b",
+          "family": "dedupe",
+          "protected": false,
+          "task_id": "val-dedupe-74750e9483"
+        },
+        {
+          "direction": "b",
+          "family": "dedupe",
+          "protected": false,
+          "task_id": "val-dedupe-fb3e7980ec"
+        },
+        {
+          "direction": "b",
+          "family": "merge_config",
+          "protected": false,
+          "task_id": "val-merge-config-ab1d9cd77f"
+        },
+        {
+          "direction": "c",
+          "family": "normalize_name",
+          "protected": false,
+          "task_id": "val-normalize-name-95239f00a4"
+        },
+        {
+          "direction": "b",
+          "family": "normalize_name",
+          "protected": false,
+          "task_id": "val-normalize-name-9e8f1ddaab"
+        },
+        {
+          "direction": "b",
+          "family": "paginate",
+          "protected": false,
+          "task_id": "val-paginate-2f5a39369a"
+        },
+        {
+          "direction": "c",
+          "family": "paginate",
+          "protected": false,
+          "task_id": "val-paginate-5fb5a41903"
+        },
+        {
+          "direction": "c",
+          "family": "parse_ts",
+          "protected": false,
+          "task_id": "val-parse-ts-10e8fa469a"
+        },
+        {
+          "direction": "c",
+          "family": "parse_ts",
+          "protected": false,
+          "task_id": "val-parse-ts-dec8951ad8"
+        },
+        {
+          "direction": "c",
+          "family": "round_money",
+          "protected": false,
+          "task_id": "val-round-money-07efdb38e6"
+        },
+        {
+          "direction": "b",
+          "family": "round_money",
+          "protected": false,
+          "task_id": "val-round-money-a9c0827bec"
+        }
+      ],
+      "n": 40,
+      "n00": 12,
+      "n11": 15,
+      "p_value": 0.5810546875,
+      "token_increase_pct": 11.552888222055515
+    }
+  }
+}
