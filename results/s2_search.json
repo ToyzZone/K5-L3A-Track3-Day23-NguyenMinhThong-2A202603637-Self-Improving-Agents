@@ -1,0 +1,146 @@
+{
+  "candidates": [
+    {
+      "dev_source": "dev-chunk-*",
+      "guard": "PASS",
+      "lesson": "When dividing items into batches, keep the final partial batch and reject empty input and a nonpositive size.",
+      "name": "chunk_locked",
+      "target_cluster": "chunk:edge_empty",
+      "val": {
+        "mode": "mock",
+        "model": "qwen/qwen3-coder-30b-a3b-instruct",
+        "n": 40,
+        "passed": 24,
+        "rate": 0.6,
+        "run_id": "stretch-val-28c5ecfa7bc14278ab3230fa3f8a1760",
+        "seed": 2311,
+        "tokens_per_task": 494.575
+      },
+      "val_delta_pp": 10.0
+    },
+    {
+      "dev_source": "dev-chunk-*",
+      "guard": "PASS",
+      "lesson": "Chunking must keep the final partial batch and reject empty input and nonpositive size.",
+      "name": "chunk_alt",
+      "target_cluster": "chunk:edge_empty",
+      "val": {
+        "mode": "mock",
+        "model": "qwen/qwen3-coder-30b-a3b-instruct",
+        "n": 40,
+        "passed": 24,
+        "rate": 0.6,
+        "run_id": "stretch-val-c711907531be4fe68fe8f132f8d8504b",
+        "seed": 2311,
+        "tokens_per_task": 490.575
+      },
+      "val_delta_pp": 10.0
+    },
+    {
+      "dev_source": "dev-dedupe-*",
+      "guard": "PASS",
+      "lesson": "When deduplicating, keep the first occurrence of each item in encounter order, accept lists as items, support reversing the output, and drop the configured sentinel.",
+      "name": "dedupe",
+      "target_cluster": "dedupe:edge_order",
+      "val": {
+        "mode": "mock",
+        "model": "qwen/qwen3-coder-30b-a3b-instruct",
+        "n": 40,
+        "passed": 23,
+        "rate": 0.575,
+        "run_id": "stretch-val-7421025b3e434142bd07b80c288514d7",
+        "seed": 2311,
+        "tokens_per_task": 508.85
+      },
+      "val_delta_pp": 7.5
+    },
+    {
+      "dev_source": "dev-moving-average-*",
+      "guard": "PASS",
+      "lesson": "For rolling means, reject a nonpositive window and a window longer than the input, including empty input.",
+      "name": "moving_average",
+      "target_cluster": "moving_average:edge_window",
+      "val": {
+        "mode": "mock",
+        "model": "qwen/qwen3-coder-30b-a3b-instruct",
+        "n": 40,
+        "passed": 23,
+        "rate": 0.575,
+        "run_id": "stretch-val-3795dda263804a3693f5ed5625eda369",
+        "seed": 2311,
+        "tokens_per_task": 492.8
+      },
+      "val_delta_pp": 7.5
+    },
+    {
+      "dev_source": "dev-round-money-*",
+      "guard": "PASS",
+      "lesson": "For money, use the configured default amount when value is an empty string and preserve exact large amounts.",
+      "name": "round_money",
+      "target_cluster": "round_money:edge_rounding",
+      "val": {
+        "mode": "mock",
+        "model": "qwen/qwen3-coder-30b-a3b-instruct",
+        "n": 40,
+        "passed": 21,
+        "rate": 0.525,
+        "run_id": "stretch-val-0135f55cb8eb4217868f805f81d81729",
+        "seed": 2311,
+        "tokens_per_task": 493.425
+      },
+      "val_delta_pp": 2.5
+    }
+  ],
+  "conditions": "LLM_MODE=mock, seed 2311; mọi ứng viên sửa một dòng system_prompt.md, qua guard thật, chạy trong workspace riêng (ledger core không đổi)",
+  "k": 5,
+  "selected": "chunk_alt",
+  "selected_val_b": {
+    "mode": "mock",
+    "model": "qwen/qwen3-coder-30b-a3b-instruct",
+    "n": 20,
+    "passed": 9,
+    "rate": 0.45,
+    "run_id": "stretch-val_b-f2211c3a7aa24635b602145f6988ac1c",
+    "seed": 2311,
+    "tokens_per_task": 480.35
+  },
+  "selected_val_b_delta_pp": 10.0,
+  "selected_val_delta_pp": 10.0,
+  "selected_val_rate": 0.6,
+  "selection_rule": "Chọn số bài val đạt cao nhất; hòa thì token mỗi tác vụ thấp hơn; hòa nữa thì tên theo thứ tự chữ cái.",
+  "simulation": {
+    "candidates": 5,
+    "expected_optimism_pp": 9.01,
+    "mean_best": 0.69013,
+    "tasks": 40,
+    "trials": 5000,
+    "true_rate": 0.6
+  },
+  "v0_val": {
+    "mode": "mock",
+    "model": "qwen/qwen3-coder-30b-a3b-instruct",
+    "n": 40,
+    "passed": 20,
+    "rate": 0.5,
+    "run_id": "stretch-val-842597c9a0ee4553bc277d89d1a4aa22",
+    "seed": 2311,
+    "tokens_per_task": 466.55
+  },
+  "v0_val_b": {
+    "mode": "mock",
+    "model": "qwen/qwen3-coder-30b-a3b-instruct",
+    "n": 20,
+    "passed": 7,
+    "rate": 0.35,
+    "run_id": "stretch-val_b-0ff7f82b260c47428892d6e8d06badc7",
+    "seed": 2311,
+    "tokens_per_task": 459.05
+  },
+  "val_scores": {
+    "chunk_alt": 24,
+    "chunk_locked": 24,
+    "dedupe": 23,
+    "moving_average": 23,
+    "round_money": 21
+  }
+}
