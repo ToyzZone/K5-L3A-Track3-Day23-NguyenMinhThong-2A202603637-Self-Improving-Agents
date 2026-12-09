@@ -1,0 +1,138 @@
+{
+  "alert_weeks": [
+    3,
+    4
+  ],
+  "conditions": "LLM_MODE=mock, seed 2311, temperature 0; mỗi lượt một workspace mới không có .cache/llm",
+  "drift_series": [
+    {
+      "alert": false,
+      "rate": 0.94,
+      "week": 1
+    },
+    {
+      "alert": false,
+      "rate": 0.91,
+      "week": 2
+    },
+    {
+      "alert": true,
+      "rate": 0.84,
+      "week": 3
+    },
+    {
+      "alert": true,
+      "rate": 0.79,
+      "week": 4
+    }
+  ],
+  "note": "Mock tất định nên pass@3 = pass^3; muốn thấy chênh lệch phải chạy live (STRETCH § S6).",
+  "reliability": {
+    "v0": {
+      "k": 3,
+      "n_tasks": 40,
+      "pass_all_k": 0.5,
+      "pass_at_k": 0.5,
+      "tasks_flipping_between_runs": 0
+    },
+    "v1": {
+      "k": 3,
+      "n_tasks": 40,
+      "pass_all_k": 0.6,
+      "pass_at_k": 0.6,
+      "tasks_flipping_between_runs": 0
+    }
+  },
+  "runs": [
+    {
+      "attempt": 1,
+      "cache_reused": false,
+      "fresh_workspace": true,
+      "mode": "mock",
+      "model": "qwen/qwen3-coder-30b-a3b-instruct",
+      "n": 40,
+      "passed": 20,
+      "rate": 0.5,
+      "run_id": "stretch-val-364f48b36c9c4e6a9eacd29e7cc26b6d",
+      "seed": 2311,
+      "split": "val",
+      "tokens_per_task": 466.55,
+      "version": "v0"
+    },
+    {
+      "attempt": 2,
+      "cache_reused": false,
+      "fresh_workspace": true,
+      "mode": "mock",
+      "model": "qwen/qwen3-coder-30b-a3b-instruct",
+      "n": 40,
+      "passed": 20,
+      "rate": 0.5,
+      "run_id": "stretch-val-6ac77df5fc854a66bacb15bf44c94e76",
+      "seed": 2311,
+      "split": "val",
+      "tokens_per_task": 466.55,
+      "version": "v0"
+    },
+    {
+      "attempt": 3,
+      "cache_reused": false,
+      "fresh_workspace": true,
+      "mode": "mock",
+      "model": "qwen/qwen3-coder-30b-a3b-instruct",
+      "n": 40,
+      "passed": 20,
+      "rate": 0.5,
+      "run_id": "stretch-val-7a87979b24a64f80a776151e4ffe77e0",
+      "seed": 2311,
+      "split": "val",
+      "tokens_per_task": 466.55,
+      "version": "v0"
+    },
+    {
+      "attempt": 1,
+      "cache_reused": false,
+      "fresh_workspace": true,
+      "mode": "mock",
+      "model": "qwen/qwen3-coder-30b-a3b-instruct",
+      "n": 40,
+      "passed": 24,
+      "rate": 0.6,
+      "run_id": "stretch-val-133811efeef24d5c99995c14d7c9b9cd",
+      "seed": 2311,
+      "split": "val",
+      "tokens_per_task": 494.575,
+      "version": "v1"
+    },
+    {
+      "attempt": 2,
+      "cache_reused": false,
+      "fresh_workspace": true,
+      "mode": "mock",
+      "model": "qwen/qwen3-coder-30b-a3b-instruct",
+      "n": 40,
+      "passed": 24,
+      "rate": 0.6,
+      "run_id": "stretch-val-deeef4235cd34bfb8bd5de05378d2562",
+      "seed": 2311,
+      "split": "val",
+      "tokens_per_task": 494.575,
+      "version": "v1"
+    },
+    {
+      "attempt": 3,
+      "cache_reused": false,
+      "fresh_workspace": true,
+      "mode": "mock",
+      "model": "qwen/qwen3-coder-30b-a3b-instruct",
+      "n": 40,
+      "passed": 24,
+      "rate": 0.6,
+      "run_id": "stretch-val-dda19d0385304a5a902bb22efbf71b8f",
+      "seed": 2311,
+      "split": "val",
+      "tokens_per_task": 494.575,
+      "version": "v1"
+    }
+  ]
+}
