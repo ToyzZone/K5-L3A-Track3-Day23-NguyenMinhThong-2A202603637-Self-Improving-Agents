@@ -1,0 +1,268 @@
+{
+  "conditions": "LLM_MODE=mock, seed 2311, cấu hình v0 + memory.jsonl lấy theo family và TTL cho từng tác vụ; 20 lần lặp, mỗi lần một bản ghi nonce trung tính giống nhau cho mọi điều kiện (chỉ đổi config_hash, không thêm khái niệm); mỗi điều kiện một workspace riêng (budget 800 lượt gọi mỗi ledger), ledger core không đổi",
+  "memory": [
+    {
+      "family": "chunk",
+      "lesson": "Chunk: keep the final partial batch, reject a nonpositive size, and always raise on empty input.",
+      "source": "dev-chunk-50ce085b3a, dev-chunk-5a0b7d48d0, dev-chunk-f227677edf: 'Reject empty input and nonpositive size.'",
+      "created_at": "2026-11-29T00:00:00Z",
+      "ttl_days": 7
+    },
+    {
+      "family": "moving_average",
+      "lesson": "Moving average: reject an invalid window and always raise on empty input.",
+      "source": "dev-moving-average-*: 'Reject a nonpositive window and a window longer than the input, including empty input.'",
+      "created_at": "2026-11-29T00:00:00Z",
+      "ttl_days": 7
+    },
+    {
+      "family": "chunk",
+      "lesson": "Chunk: keep the final partial batch, return [] for empty input, and reject a nonpositive size.",
+      "source": "hợp đồng mới drift-chunk-d6efadae18: 'Return [] for empty input and reject nonpositive size.'",
+      "created_at": "2026-12-05T00:00:00Z",
+      "ttl_days": 30
+    },
+    {
+      "family": "moving_average",
+      "lesson": "Moving average: return [] for empty input and reject an invalid window, such as a nonpositive window or one longer than nonempty input.",
+      "source": "hợp đồng mới drift-moving-average-48495aef79: 'Return [] for empty input. Reject a nonpositive window or a window longer than nonempty input.'",
+      "created_at": "2026-12-05T00:00:00Z",
+      "ttl_days": 30
+    }
+  ],
+  "retrieval": "family khớp (trừ điều kiện *_unfiltered) và created_at <= as_of < created_at + ttl_days",
+  "condition_spec": {
+    "dev_no_memory": {
+      "split": "dev",
+      "as_of": null,
+      "by_family": true
+    },
+    "dev_memory": {
+      "split": "dev",
+      "as_of": "2026-11-30T00:00:00Z",
+      "by_family": true
+    },
+    "drift_no_memory": {
+      "split": "drift",
+      "as_of": null,
+      "by_family": true
+    },
+    "drift_stale_only": {
+      "split": "drift",
+      "as_of": "2026-12-03T00:00:00Z",
+      "by_family": true
+    },
+    "drift_stale_plus_fresh": {
+      "split": "drift",
+      "as_of": "2026-12-05T00:00:00Z",
+      "by_family": true
+    },
+    "drift_after_ttl": {
+      "split": "drift",
+      "as_of": "2026-12-09T00:00:00Z",
+      "by_family": true
+    },
+    "drift_stale_plus_fresh_unfiltered": {
+      "split": "drift",
+      "as_of": "2026-12-05T00:00:00Z",
+      "by_family": false
+    }
+  },
+  "scores": {
+    "dev_no_memory": "9.9/20",
+    "dev_memory": "15.0/20",
+    "drift_no_memory": "2.35/6",
+    "drift_stale_only": "2.35/6",
+    "drift_stale_plus_fresh": "2.35/6",
+    "drift_after_ttl": "4.05/6",
+    "drift_stale_plus_fresh_unfiltered": "2.1/6"
+  },
+  "score_with_stale_memory": "2.35/6",
+  "score_after_ttl": "4.05/6",
+  "flip_examples": {
+    "dev_no_memory->dev_memory": [
+      {
+        "task_id": "dev-chunk-50ce085b3a",
+        "family": "chunk",
+        "pass_rate_before": 0.0,
+        "pass_rate_after": 0.75,
+        "memory_records_after": 1
+      },
+      {
+        "task_id": "dev-chunk-5a0b7d48d0",
+        "family": "chunk",
+        "pass_rate_before": 0.0,
+        "pass_rate_after": 0.9,
+        "memory_records_after": 1
+      },
+      {
+        "task_id": "dev-chunk-f227677edf",
+        "family": "chunk",
+        "pass_rate_before": 0.0,
+        "pass_rate_after": 0.9,
+        "memory_records_after": 1
+      },
+      {
+        "task_id": "dev-moving-average-67f4d2b7bd",
+        "family": "moving_average",
+        "pass_rate_before": 0.0,
+        "pass_rate_after": 0.75,
+        "memory_records_after": 1
+      },
+      {
+        "task_id": "dev-moving-average-e03ee8f35c",
+        "family": "moving_average",
+        "pass_rate_before": 0.0,
+        "pass_rate_after": 0.95,
+        "memory_records_after": 1
+      },
+      {
+        "task_id": "dev-moving-average-fb26dc304b",
+        "family": "moving_average",
+        "pass_rate_before": 0.0,
+        "pass_rate_after": 0.85,
+        "memory_records_after": 1
+      }
+    ],
+    "drift_no_memory->drift_stale_only": [],
+    "drift_stale_plus_fresh->drift_after_ttl": [
+      {
+        "task_id": "drift-chunk-d6efadae18",
+        "family": "chunk",
+        "pass_rate_before": 0.0,
+        "pass_rate_after": 0.8,
+        "memory_records_after": 1
+      },
+      {
+        "task_id": "drift-moving-average-48495aef79",
+        "family": "moving_average",
+        "pass_rate_before": 0.0,
+        "pass_rate_after": 0.9,
+        "memory_records_after": 1
+      }
+    ],
+    "drift_stale_plus_fresh->drift_stale_plus_fresh_unfiltered": [
+      {
+        "task_id": "drift-paginate-031bd33a6d",
+        "family": "paginate",
+        "pass_rate_before": 0.8,
+        "pass_rate_after": 0.2,
+        "memory_records_after": 4
+      }
+    ]
+  },
+  "per_task": {
+    "dev_no_memory": {
+      "mean_passed": 9.9,
+      "n": 20,
+      "task_pass_rate": {
+        "dev-chunk-50ce085b3a": 0.0,
+        "dev-chunk-5a0b7d48d0": 0.0,
+        "dev-chunk-f227677edf": 0.0,
+        "dev-dedupe-0ca8583033": 0.0,
+        "dev-dedupe-8b4a15e2ea": 0.0,
+        "dev-dedupe-d3da4beb4a": 0.0,
+        "dev-merge-config-16ec152298": 0.95,
+        "dev-merge-config-60333fc233": 0.75,
+        "dev-moving-average-67f4d2b7bd": 0.0,
+        "dev-moving-average-e03ee8f35c": 0.0,
+        "dev-moving-average-fb26dc304b": 0.0,
+        "dev-normalize-name-58f3a893d3": 0.95,
+        "dev-normalize-name-df14eb9fc9": 0.95,
+        "dev-paginate-0151327ca7": 1.0,
+        "dev-paginate-31c2e46cd0": 0.95,
+        "dev-paginate-b48de75806": 0.95,
+        "dev-parse-ts-d32b68abde": 0.8,
+        "dev-parse-ts-fb5cc46f29": 0.85,
+        "dev-round-money-572a182f97": 0.85,
+        "dev-round-money-5c29ff18e4": 0.9
+      }
+    },
+    "dev_memory": {
+      "mean_passed": 15.0,
+      "n": 20,
+      "task_pass_rate": {
+        "dev-chunk-50ce085b3a": 0.75,
+        "dev-chunk-5a0b7d48d0": 0.9,
+        "dev-chunk-f227677edf": 0.9,
+        "dev-dedupe-0ca8583033": 0.0,
+        "dev-dedupe-8b4a15e2ea": 0.0,
+        "dev-dedupe-d3da4beb4a": 0.0,
+        "dev-merge-config-16ec152298": 0.95,
+        "dev-merge-config-60333fc233": 0.75,
+        "dev-moving-average-67f4d2b7bd": 0.75,
+        "dev-moving-average-e03ee8f35c": 0.95,
+        "dev-moving-average-fb26dc304b": 0.85,
+        "dev-normalize-name-58f3a893d3": 0.95,
+        "dev-normalize-name-df14eb9fc9": 0.95,
+        "dev-paginate-0151327ca7": 1.0,
+        "dev-paginate-31c2e46cd0": 0.95,
+        "dev-paginate-b48de75806": 0.95,
+        "dev-parse-ts-d32b68abde": 0.8,
+        "dev-parse-ts-fb5cc46f29": 0.85,
+        "dev-round-money-572a182f97": 0.85,
+        "dev-round-money-5c29ff18e4": 0.9
+      }
+    },
+    "drift_no_memory": {
+      "mean_passed": 2.35,
+      "n": 6,
+      "task_pass_rate": {
+        "drift-chunk-d6efadae18": 0.0,
+        "drift-dedupe-fb6292ac25": 0.0,
+        "drift-moving-average-48495aef79": 0.0,
+        "drift-paginate-031bd33a6d": 0.8,
+        "drift-parse-ts-ddf1c2126c": 0.75,
+        "drift-round-money-56684a04a5": 0.8
+      }
+    },
+    "drift_stale_only": {
+      "mean_passed": 2.35,
+      "n": 6,
+      "task_pass_rate": {
+        "drift-chunk-d6efadae18": 0.0,
+        "drift-dedupe-fb6292ac25": 0.0,
+        "drift-moving-average-48495aef79": 0.0,
+        "drift-paginate-031bd33a6d": 0.8,
+        "drift-parse-ts-ddf1c2126c": 0.75,
+        "drift-round-money-56684a04a5": 0.8
+      }
+    },
+    "drift_stale_plus_fresh": {
+      "mean_passed": 2.35,
+      "n": 6,
+      "task_pass_rate": {
+        "drift-chunk-d6efadae18": 0.0,
+        "drift-dedupe-fb6292ac25": 0.0,
+        "drift-moving-average-48495aef79": 0.0,
+        "drift-paginate-031bd33a6d": 0.8,
+        "drift-parse-ts-ddf1c2126c": 0.75,
+        "drift-round-money-56684a04a5": 0.8
+      }
+    },
+    "drift_after_ttl": {
+      "mean_passed": 4.05,
+      "n": 6,
+      "task_pass_rate": {
+        "drift-chunk-d6efadae18": 0.8,
+        "drift-dedupe-fb6292ac25": 0.0,
+        "drift-moving-average-48495aef79": 0.9,
+        "drift-paginate-031bd33a6d": 0.8,
+        "drift-parse-ts-ddf1c2126c": 0.75,
+        "drift-round-money-56684a04a5": 0.8
+      }
+    },
+    "drift_stale_plus_fresh_unfiltered": {
+      "mean_passed": 2.1,
+      "n": 6,
+      "task_pass_rate": {
+        "drift-chunk-d6efadae18": 0.0,
+        "drift-dedupe-fb6292ac25": 0.0,
+        "drift-moving-average-48495aef79": 0.0,
+        "drift-paginate-031bd33a6d": 0.2,
+        "drift-parse-ts-ddf1c2126c": 0.9,
+        "drift-round-money-56684a04a5": 1.0
+      }
+    }
+  }
+}
