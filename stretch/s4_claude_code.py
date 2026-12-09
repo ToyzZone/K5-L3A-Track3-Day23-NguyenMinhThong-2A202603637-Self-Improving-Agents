@@ -2,7 +2,6 @@
 import json
 import re
 import shlex
-import shutil
 import subprocess
 import sys
 import tempfile
@@ -13,19 +12,9 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from harness.contracts import read_json  # noqa: E402
 from harness.proposals import parse_proposal  # noqa: E402
 from starter.propose import build_reflection_prompt, make_candidate  # noqa: E402
-from stretch.common import RESULTS, run, workspace  # noqa: E402
+from stretch.common import RESULTS, fresh_workspace, run  # noqa: E402
 
 CLAUDE = ["claude", "-p", "--tools", "", "--strict-mcp-config", "--no-session-persistence", "--output-format", "json"]
-STALE = ["candidates/v1", "candidates/v1.diff", "results/candidate.json", "results/lock.json", "results/gate_report.json",
-         "results/runs/v0-val.jsonl", "results/runs/v1-val.jsonl", "results/rollback.json", "results/FREEZE.json"]
-
-
-def fresh_workspace() -> Path:
-    ws = workspace("s4")
-    for rel in STALE:
-        path = ws / rel
-        shutil.rmtree(path) if path.is_dir() else path.unlink(missing_ok=True)
-    return ws
 
 
 def ask_claude(messages: list[dict]) -> tuple[str, dict]:
@@ -42,7 +31,7 @@ def ask_claude(messages: list[dict]) -> tuple[str, dict]:
 
 
 def main():
-    ws = fresh_workspace()
+    ws = fresh_workspace("s4")
     messages = build_reflection_prompt(read_json(ws / "results/failure_clusters.json"), ws / "versions/v0")
     raw, meta = ask_claude(messages)
     proposal = parse_proposal(raw)

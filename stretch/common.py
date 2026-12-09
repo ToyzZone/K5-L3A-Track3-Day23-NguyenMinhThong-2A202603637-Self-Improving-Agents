@@ -9,7 +9,7 @@ from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[1]
 RESULTS = REPO / "results"
-SKIP = shutil.ignore_patterns(".git", ".venv", ".cache", ".work", "__pycache__", "llm_cache", ".audit", "score_public.json")
+SKIP = shutil.ignore_patterns(".git", ".venv", ".cache", ".work", "__pycache__", "llm_cache", ".audit", "score_public.json", ".env")
 
 
 def workspace(tag: str) -> Path:
@@ -19,8 +19,21 @@ def workspace(tag: str) -> Path:
     return path
 
 
-def run(ws: Path, *args: str, check: bool = True) -> subprocess.CompletedProcess:
-    env = {**os.environ, "LLM_MODE": "mock", "PYTHONUTF8": "1"}
+STALE = ["candidates/v1", "candidates/v1.diff", "results/candidate.json", "results/lock.json", "results/gate_report.json",
+         "results/runs/v0-val.jsonl", "results/runs/v1-val.jsonl", "results/rollback.json", "results/FREEZE.json"]
+
+
+def fresh_workspace(tag: str) -> Path:
+    """A workspace copy with the core candidate, lock and val evidence removed, ready for a new candidate."""
+    ws = workspace(tag)
+    for rel in STALE:
+        path = ws / rel
+        shutil.rmtree(path) if path.is_dir() else path.unlink(missing_ok=True)
+    return ws
+
+
+def run(ws: Path, *args: str, check: bool = True, mode: str = "mock") -> subprocess.CompletedProcess:
+    env = {**os.environ, "LLM_MODE": mode, "PYTHONUTF8": "1"}
     done = subprocess.run([sys.executable, *args], cwd=ws, env=env, capture_output=True, text=True)
     if check and done.returncode != 0:
         raise RuntimeError(f"{' '.join(args)} -> {done.returncode}\n{done.stdout}\n{done.stderr}")
