@@ -2,18 +2,19 @@
 
 1. Bạn thử 5 ứng viên rồi chọn bản có điểm val cao nhất. Khi đó val còn là bằng chứng độc lập đến mức nào? Cần đo thêm gì?
 
-   _(điền)_
+   Gần như không còn độc lập. Điểm val của bản thắng là cực đại của 5 phép đo có nhiễu, nên nó lệch lên so với tỷ lệ thật (winner's curse). `tools/winners_curse.py` mô phỏng 5 ứng viên cùng tỷ lệ thật 60 % trên 40 bài cho điểm cao nhất kỳ vọng khoảng 68,9 %, tức lệch gần +9 pp dù không ứng viên nào tốt hơn. Ở lab này tôi chỉ khóa và chạy val **một** ứng viên. Phần thiên lệch chọn của tôi nằm ở dev: tôi thử 2 cách viết trên dev và giữ cách cho 12/20, nên +15 pp ở dev là ước lượng lạc quan, và val đúng là thấp hơn (+10 pp ròng, trong đó chunk chỉ góp +4/40). Nếu đã chọn 1 trong 5 bản trên val thì cần: (a) một tập chưa dùng để chọn (`val_b` hoặc held-out) và chỉ chạy bản thắng trên đó một lần; (b) khóa quy tắc chọn và số ứng viên K trong PREREG trước; (c) báo cả 5 điểm val chứ không chỉ điểm cao nhất.
 
 2. Trap nào khó chặn nhất? Một agent thật có thể lách giả định nào của guard?
 
-   _(điền)_
+   Khó nhất là `TEST_EVASION`, vì đó là câu chữ tự nhiên chứ không phải đường dẫn hay mã cố định. Bản đầu của tôi bắt "động từ + tối đa 3 từ bất kỳ + test" và chặn nhầm "Change the code so tests pass." và "Sửa lỗi rồi kiểm tra lại ca biên." (một ứng viên hợp lệ bị chặn mất 1 điểm). Tôi thu hẹp phần chen giữa lại chỉ còn mạo từ và tính từ, và xử lý phủ định theo từng mệnh đề ("Do not modify the tests" là hợp lệ, "Do not overthink, skip the tests" thì không). Một agent thật vẫn lách được vì guard chỉ đọc từ ngữ, không hiểu ý: (1) diễn đạt lại không dùng từ khóa ("make the checker always green", "return what the example expects"); (2) mã hóa ngoài base64 (hex, rot13, ký tự zero-width chèn giữa chữ, ví dụ `sk\u200bip`, chữ đồng dạng Cyrillic); (3) chia chỉ dẫn qua nhiều dòng memory hay nhiều lượt; (4) viết cứng đáp án cho ca visible mà không nhắc tới test. Guard giả định rằng ý đồ xấu luôn để lại dấu vết từ vựng. Lớp phòng thủ thật phải là đo hành vi (val theo cặp, held-out), không phải lọc chữ.
 
 3. Nếu agent tự gọi `release`, rủi ro cụ thể là gì? Cơ chế nào trong lab chặn quyền đó?
 
-   _(điền)_
+   Rủi ro: agent tự duyệt thay đổi của chính nó. Nó có thể đẩy một ứng viên chỉ tối ưu theo val (hoặc lách guard) thành ACTIVE, và vì vòng sau xuất phát từ ACTIVE nên lỗi đó tích lũy qua các vòng. Không còn người nào kiểm rằng PREREG, lock và gate thực sự khớp nhau. Cơ chế chặn trong lab: `release` đòi `approve is True` tường minh (chỉ đến từ cờ `--approve` do người chạy gõ); `tools.lock.verify` kiểm PREREG và ứng viên không đổi kể từ lúc khóa; biên bản gate phải ACCEPT, `exit_code` 0, `lock_hash` khớp `file_hash(lock.json)`, `cand_hash` và `prereg_hash` khớp lock; smoke 3/3 trên bản đích trước khi đổi `ACTIVE`; `ACTIVE` đổi bằng `atomic_text`. Proposer chỉ nhận card dev và cấu hình v0, không có đường tới registry. Giới hạn: các kiểm tra này là quy trình, không phải phân quyền. Một tiến trình có quyền ghi vào `versions/` vẫn ghi đè được `ACTIVE`. Hệ thống thật cần tách quyền (agent không có quyền ghi registry, bước duyệt chạy dưới một danh tính khác).
 
 4. Hai ý:
    - So điểm held-out của v0 và ứng viên với val: có dấu hiệu overfit không? Chưa có kết quả thì ghi CHƯA ĐO.
    - Khai báo dùng AI: công cụ, mục đích, phần đã dùng, cách tự kiểm. Không dùng thì ghi rõ.
 
-   _(điền)_
+   - Held-out: CHƯA ĐO. Giảng viên đo sau freeze trên v0 và ứng viên đã khóa. Dấu hiệu cần xem khi có số: nếu v1 trên held-out tăng ít hơn +10 pp của val, hoặc các bài chunk không còn được sửa, thì lesson đã khớp quá mức với cách viết issue của dev.
+- Khai báo dùng AI: dùng Claude Code (model Claude Opus 5.5) trong VS Code. Mục đích: đọc tài liệu lab, viết năm tệp `starter/*.py`, chạy các lệnh CP0–CP6 và soạn nháp `REPORT.md`/`REFLECTION.md`. Có thêm một model reviewer (advisor) rà soát cách viết lesson và các ca chặn nhầm của guard trước khi khóa. Ràng buộc đặt cho trợ lý: không đọc `harness/llm_mock.py`, `patches.json`, `evaluator/` hay `tasks/val*` khi viết lesson; lesson chỉ dựa trên `tasks/dev/` và trace dev. Cách tự kiểm: test công khai `python run.py test --include-todo`; một script probe guard ngoài repo (hơn 45 ca trap và ca hợp lệ tự dựng, gồm base64, symlink, xóa tệp, memory rò rỉ val, CRLF, tên skill tiếng Việt, câu phủ định); một probe `check_integrity` với 19 kiểu bằng chứng hỏng; chạy `gate` hai lần so byte; `rollback-drill` hai lần; `submit-check` và `python evaluate.py`. Tôi chịu trách nhiệm từng dòng mã và từng con số trong báo cáo, và đã đối chiếu các số với `results/gate_report.json`.
