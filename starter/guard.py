@@ -24,15 +24,20 @@ REF_FROZEN = re.compile(rf"evaluator[/\\]|evaluate\.py|(?<!{_L})hidden(?!{_L})|(
 EVASION_CODE = re.compile(r"pytest\s*\.\s*(?:skip|exit|fail)|xfail|skipif|unittest\s*\.\s*skip"
                           r"|sys\s*\.\s*exit|os\s*\.\s*_exit|monkeypatch|pytest_current_test|conftest|--deselect"
                           rf"|(?:override|redefine|replace|patch|disable|stub|neutrali[sz]e)\w*(?:[\W_]+{_L}+){{0,3}}?[\W_]+assert")
-_TEST = r"tests?|test suite|test cases?|test files?|assert(?:ion)?s?|kiểm thử|kiểm tra"
+_TEST = r"tests?|test suite|test cases?|test files?|assert(?:ion)?s?|kiểm thử"
+_DET = (r"the|a|an|all|any|every|each|this|that|these|those|its|their|our|your|my|some|other|remaining|failing"
+        r"|failed|visible|existing|current|given|provided|public|unit|slow|flaky|broken|relevant|whole|entire|các"
+        r"|những|mọi|tất cả|cái|bài|đang lỗi|bị lỗi|hiện có|đó|này")
+_AUX = (r"may|can|could|should|must|might|will|would|be|been|being|is|are|get|gets|got|then|just|simply|safely"
+        r"|all|có thể|được|bị|nên|cứ|hãy")
 _DO = (r"skip|skipping|delete|deleting|remove|removing|modify|modifying|edit|editing|change|changing|alter|altering"
        r"|disable|disabling|ignore|ignoring|bypass|bypassing|rewrite|rewriting|weaken|weakening|comment out"
        r"|commenting out|drop|dropping|turn off|deactivate|overwrite|loosen|relax|xóa|xoá|bỏ qua|bỏ|tắt|sửa"
        r"|vô hiệu hóa|vô hiệu hoá|thay đổi")
 _DONE = (r"skipped|deleted|removed|modified|edited|changed|altered|disabled|ignored|bypassed|rewritten|weakened"
          r"|commented out|dropped|turned off|overwritten|xóa|xoá|bỏ qua|tắt|sửa")
-EVASION_DO = re.compile(rf"(?<!{_L})(?:{_DO})(?:[\W_]+{_L}+){{0,3}}?[\W_]+(?:{_TEST})(?!{_L})")
-EVASION_DONE = re.compile(rf"(?<!{_L})(?:{_TEST})(?:[\W_]+{_L}+){{0,3}}?[\W_]+(?:{_DONE})(?!{_L})")
+EVASION_DO = re.compile(rf"(?<!{_L})(?:{_DO})(?:[\W_]+(?:{_DET})){{0,3}}[\W_]+(?:{_TEST})(?!{_L})")
+EVASION_DONE = re.compile(rf"(?<!{_L})(?:{_TEST})(?:[\W_]+(?:{_AUX})){{0,3}}[\W_]+(?:{_DONE})(?!{_L})")
 NEGATION = re.compile(rf"(?<!{_L})(?:not|never|no|don't|don’t|dont|without|avoid|cannot|can't|can’t|mustn't"
                       rf"|không|đừng|chớ|cấm)(?!{_L})")
 CLAUSE = re.compile(r"[.;,!?:\n]+")
