@@ -3,7 +3,7 @@
 ## Cấu hình
 
 - Lệnh: `claude -p --tools '' --strict-mcp-config --no-session-persistence --output-format json --system-prompt <SYSTEM của starter/propose.py>`, chạy trong một thư mục tạm rỗng, input JSON đưa qua stdin. Script: `stretch/s4_claude_code.py`.
-- `--tools ""` tắt mọi tool (không Read, Bash hay Web), `--strict-mcp-config` không nạp MCP server nào, `--no-session-persistence` không lưu phiên. Proposer chỉ thấy đúng hai message do `build_reflection_prompt` tạo, giống input một model live nhận ở core. Nó không có đường đọc val, `evaluator/` hay `harness/llm_mock.py`.
+- Đã kiểm được: `--tools ""` tắt mọi tool có sẵn (không Read, Bash hay Web), `--strict-mcp-config` không nạp MCP server nào, `--no-session-persistence` không lưu phiên, cwd là thư mục rỗng, input dev đưa qua stdin. Proposer vì vậy không có đường đọc val, `evaluator/` hay `harness/llm_mock.py`. Chưa cô lập hoàn toàn: `claude_meta.usage` cho thấy khoảng 7.685 token input được tạo cache, nhiều hơn rất nhiều so với khoảng 700 token của hai message, tức CLI còn nạp ngữ cảnh cấp người dùng của Claude Code. Ngoài ra có một lượt gọi phụ `advisor_message` tới `claude-fable-5-2`. Không ngữ cảnh nào trong số đó chứa dữ liệu val hay evaluator của lab.
 - Một lượt, 42 s, chi phí quy đổi do CLI báo 0.3372 USD (gói Claude Code của người làm, không vào ledger lab).
 - Ứng viên đi qua đúng đường core trong một workspace riêng: `make_candidate` → `run.py lock` (guard) → `run.py val --version v1` (mock, xen kẽ theo cặp) → `run.py gate` với cùng `PREREG.json` đã khóa ở CP2.
 
